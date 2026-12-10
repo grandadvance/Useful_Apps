@@ -63,3 +63,10 @@ In the entry point (`if __name__ == '__main__':`), you can adjust the Y-axis dis
 # scale=1000.0 displays values in thousands of units (1:1000 scale)
 financial_data = FinancialData('data.md', scale=1000.0)
 ```
+---
+
+## Interface Preview
+
+![Interactive Balance Forecaster UI](assets/preview.png)
+
+*Visualizing historical balance trends alongside baseline and simulated depletion trajectories.*
