@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+from matplotlib.ticker import FuncFormatter
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Button, TextBox
 import numpy as np
@@ -228,6 +230,7 @@ class LinearForecaster:
         self.pred_days: np.ndarray = np.array([])
         self.pred_amounts: np.ndarray = np.array([])
         self._calculate()
+
     def _calculate(self) -> None:
         """Computes the parameters of the linear equation y = kx + b and the zero-crossing point."""
         self.slope, self.intercept = np.polyfit(
@@ -283,6 +286,7 @@ class LinearForecaster:
                 f'Mean daily inflow: +{self.daily_rate_rub:.2f} RUB/day — balance does not converge to zero.'
             )
 
+            
 
 class InteractiveBalanceChart:
     """Class for rendering an interactive chart with zoom, panning, and expenditure simulation."""
@@ -297,6 +301,10 @@ class InteractiveBalanceChart:
         self.forecaster = forecaster
         self.zoom_scale = zoom_scale
 
+        # Reference point: the last data entry corresponds to today's date
+        self.today = datetime.now().date()
+        self.last_day_idx = int(self.data.days[-1])
+
         # Panning state
         self._is_panning = False
         self._press_x: float | None = None
@@ -305,6 +313,7 @@ class InteractiveBalanceChart:
         # References to graphical objects of the alternative projection
         self._custom_line = None
         self._custom_marker = None
+        self._custom_annotation = None
 
         # Window initialization with dark background #282a30
         self.fig, self.ax = plt.subplots(figsize=(14, 6.5), facecolor=BG_COLOR)
@@ -315,9 +324,18 @@ class InteractiveBalanceChart:
         self._setup_widgets()
         self._connect_events()
 
+    def _day_to_date_str(self, day_val: float) -> str:
+        """Converts a numeric day index into a 'DD Mon' date string relative to today."""
+        months = (
+            'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+            'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+        )
+        offset_days = int(round(day_val)) - self.last_day_idx
+        target_date = self.today + timedelta(days=offset_days)
+        return f'{target_date.day:02d} {months[target_date.month - 1]}'
+
     def _setup_plot(self) -> None:
         """Renders the primary chart layers and configures the dark theme."""
-        # Highlighted axes at x=0 and y=0 (light-colored for contrast against the dark background)
         self.ax.axhline(0, color='#b0b5c0', linewidth=1.8, zorder=2)
         self.ax.axvline(0, color='#b0b5c0', linewidth=1.8, zorder=2)
 
@@ -337,6 +355,7 @@ class InteractiveBalanceChart:
         # Baseline projection
         daily_rate = self.forecaster.daily_rate_rub
         if self.forecaster.zero_day is not None:
+            zero_date_str = self._day_to_date_str(self.forecaster.zero_day)
             self.ax.plot(
                 self.data.days,
                 self.forecaster.get_trend_line(),
@@ -360,8 +379,26 @@ class InteractiveBalanceChart:
                 marker='X',
                 markersize=8,
                 color='#ff5c5c',
-                label=f'Baseline Depletion (~Day {round(self.forecaster.zero_day)})',
+                label=f'Baseline Depletion (~{zero_date_str})',
                 zorder=4,
+            )
+            self.ax.annotate(
+                zero_date_str,
+                xy=(self.forecaster.zero_day, 0),
+                xytext=(0, 10),
+                textcoords='offset points',
+                ha='center',
+                va='bottom',
+                fontsize=9,
+                fontweight='bold',
+                color='#ff5c5c',
+                bbox=dict(
+                    boxstyle='round,pad=0.25',
+                    facecolor=INPUT_BG_COLOR,
+                    edgecolor='#ff5c5c',
+                    alpha=0.9,
+                ),
+                zorder=5,
             )
             self.ax.plot(
                 [],
@@ -379,16 +416,21 @@ class InteractiveBalanceChart:
 
         # Formatting title, axis labels, spines, and grid
         self.ax.set_title(
-            'Cash Flow Tracking and Expense Modeling',
+            'Monetary Balance Dynamics and Expenditure Modeling',
             fontsize=14,
             pad=12,
             color=TEXT_COLOR,
         )
-        self.ax.set_xlabel('Time (Days)', fontsize=12, color=TEXT_COLOR)
+        self.ax.set_xlabel('Date', fontsize=12, color=TEXT_COLOR)
         self.ax.set_ylabel(
             f'Monetary Balance (1:{int(self.data.scale)} scale)',
             fontsize=12,
             color=TEXT_COLOR,
+        )
+
+        # Date formatter for the horizontal axis
+        self.ax.xaxis.set_major_formatter(
+            FuncFormatter(lambda x, pos: self._day_to_date_str(x))
         )
 
         self.ax.tick_params(colors=TEXT_COLOR, which='both')
@@ -483,6 +525,8 @@ class InteractiveBalanceChart:
             self._custom_line.remove()
         if self._custom_marker is not None:
             self._custom_marker.remove()
+        if self._custom_annotation is not None:
+            self._custom_annotation.remove()
 
         # Render the new alternative trajectory (bright green dash-dot line)
         (self._custom_line,) = self.ax.plot(
@@ -494,14 +538,33 @@ class InteractiveBalanceChart:
             label=f'Simulated ({custom_expense:.0f} RUB/day)',
             zorder=4,
         )
+        sim_zero_date_str = self._day_to_date_str(zero_day)
         (self._custom_marker,) = self.ax.plot(
             zero_day,
             0,
             marker='D',
             markersize=7,
             color='#4cd964',
-            label=f'Simulated Depletion (~Day {round(zero_day)})',
+            label=f'Simulated Depletion (~{sim_zero_date_str})',
             zorder=5,
+        )
+        self._custom_annotation = self.ax.annotate(
+            sim_zero_date_str,
+            xy=(zero_day, 0),
+            xytext=(0, -14),
+            textcoords='offset points',
+            ha='center',
+            va='top',
+            fontsize=9,
+            fontweight='bold',
+            color='#4cd964',
+            bbox=dict(
+                boxstyle='round,pad=0.25',
+                facecolor=INPUT_BG_COLOR,
+                edgecolor='#4cd964',
+                alpha=0.9,
+            ),
+            zorder=6,
         )
 
         # Update the legend and automatically rescale the axes to fit the new trajectory
