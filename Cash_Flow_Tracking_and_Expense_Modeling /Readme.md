@@ -44,10 +44,9 @@ pip install numpy matplotlib
 ```
 
 ### 2. Prepare Input Data
-Create a `data.md` file in the root directory containing historical balance values separated by semicolons (`;`). Multi-line formatting is supported:
+Create a `data.md` file in the root directory containing your **end-of-day account balances** arranged in chronological order (Day 1, Day 2, Day 3, etc.) and separated by semicolons (`;`). Each value represents the total remaining funds on that specific day. Multi-line formatting is supported:
 ```text
-150000; 148500; 147200; 145000; 143800
-141000; 139500; 138000
+150000; 148500; 147200; 145000; 143800; 141000; 139500; 138000 etc.
 ```
 
 ### 3. Run the Application
