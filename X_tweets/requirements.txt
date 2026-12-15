@@ -1,0 +1,10 @@
+playwright>=1.40.0
+Jinja2>=3.1.2
+Markdown>=3.5.0
+Pillow>=10.0.0
+imageio>=2.33.0
+imageio-ffmpeg>=0.4.9
+numpy>=1.26.0
+Pygments>=2.17.0
+latex2mathml>=3.77.0
+
