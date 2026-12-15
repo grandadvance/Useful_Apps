@@ -4,7 +4,7 @@
 
 Stop posting walls of plain text or static screenshots. `md2media` converts a simple `.md` file into a 16:9 (`1200×676`) animated presentation with smooth line-by-line text reveals, typewriter code animations, and animated dashed frames around mathematical formulas—rendered 100% offline with zero external CDN dependencies.
 
-![Demo](demo.gif)
+![Demo](tweet.gif)
 
 ---
 
