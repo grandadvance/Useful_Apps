@@ -40,7 +40,7 @@ def _render_single_slide(page: Page, slide_md: str, slide_num: int, total_slides
         slide_frames.extend([slide_frames[-1]] * pause_frames)
 
     if slide_frames:
-        end_pause = int(1 * fps)  # <-- 1.8 секунды задержки на готовом слайде
+        end_pause = int(1 * fps)
         slide_frames.extend([slide_frames[-1]] * end_pause)
 
     return slide_frames
