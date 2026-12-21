@@ -55,12 +55,28 @@ HTML_TEMPLATE = """
   }
 
   .content {
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: 18px;
     font-size: 25px;
     line-height: 1.55;
   }
+  .content:has(h1:only-child),
+  .content:has(h2:only-child) {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .content:has(h1:only-child) h1,
+  .content:has(h2:only-child) h2 {
+    font-family: "FreeMono", "Ubuntu Mono", monospace;
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #f2784b;
+  }
+
   ul, ol {
     list-style: none;
     padding-left: 8px;
