@@ -28,48 +28,78 @@ class SlideBuilderApp:
         self._bind_editing_shortcuts()
 
     def _bind_editing_shortcuts(self) -> None:
-        def select_all(widget: tk.Widget) -> None:
+        fields = [
+            self.title_input,
+            self.body_input,
+            *self.root.winfo_children()[0].winfo_children(),
+        ]
+        # Собираем все поля ввода рекурсивно
+        def collect_inputs(parent: tk.Widget) -> list[tk.Widget]:
+            result = []
+            for child in parent.winfo_children():
+                if isinstance(child, (tk.Text, tk.Entry, ttk.Entry)) and not isinstance(child, ttk.Combobox):
+                    result.append(child)
+                result.extend(collect_inputs(child))
+            return result
+
+        def do_select_all(widget: tk.Widget) -> str:
             if isinstance(widget, tk.Text):
                 widget.tag_add(tk.SEL, "1.0", "end-1c")
                 widget.mark_set(tk.INSERT, "end-1c")
                 widget.see(tk.INSERT)
-            elif isinstance(widget, (tk.Entry, ttk.Entry)):
+            else:
                 widget.select_range(0, tk.END)
                 widget.icursor(tk.END)
+            return "break"
 
-        def on_ctrl_key(event: tk.Event) -> str | None:
-            widget = event.widget
-            if not isinstance(widget, (tk.Text, tk.Entry, ttk.Entry)):
+        def do_paste(widget: tk.Widget) -> str:
+            try:
+                text = self.root.clipboard_get()
+            except tk.TclError:
+                return "break"
+
+            if isinstance(widget, tk.Text):
+                if widget.tag_ranges(tk.SEL):
+                    widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
+                widget.insert(tk.INSERT, text)
+            else:
+                if widget.selection_present():
+                    widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
+                widget.insert(tk.INSERT, text)
+            return "break"
+
+        def on_key(event: tk.Event) -> str | None:
+            # Проверяем, что зажат Ctrl (бит 0x4 в state)
+            if not (event.state & 0x4):
                 return None
-
+            widget = event.widget
             key = event.keysym.lower()
             code = event.keycode
 
-            # Поддержка A (EN) и Ф (RU) для Windows (keycode 65) и Linux X11 (keycode 38)
             if key in ("a", "cyrillic_ef") or code in (65, 38):
-                widget.after_idle(select_all, widget)
-                return "break"
+                return do_select_all(widget)
+            if key in ("v", "cyrillic_em") or code in (86, 55):
+                return do_paste(widget)
             if key in ("c", "cyrillic_es") or code in (67, 54):
                 widget.event_generate("<<Copy>>")
-                return "break"
-            if key in ("v", "cyrillic_em") or code in (86, 55):
-                widget.event_generate("<<Paste>>")
                 return "break"
             if key in ("x", "cyrillic_che") or code in (88, 53):
                 widget.event_generate("<<Cut>>")
                 return "break"
             return None
 
-        def on_double_click(event: tk.Event) -> str | None:
-            widget = event.widget
-            if isinstance(widget, tk.Text):
-                widget.tag_remove(tk.SEL, "1.0", tk.END)
-                widget.tag_add(tk.SEL, "insert wordstart", "insert wordend")
-                return "break"
-            return None
-
-        self.root.bind_all("<Control-KeyPress>", on_ctrl_key)
-        self.root.bind_class("Text", "<Double-Button-1>", on_double_click)
+        for w in collect_inputs(self.root):
+            w.bind("<KeyPress>", on_key)
+            w.bind("<<Paste>>", lambda e, widget=w: do_paste(widget))
+            if isinstance(w, tk.Text):
+                w.bind(
+                    "<Double-Button-1>",
+                    lambda e, widget=w: (
+                        widget.tag_remove(tk.SEL, "1.0", tk.END),
+                        widget.tag_add(tk.SEL, "insert wordstart", "insert wordend"),
+                        "break",
+                    )[-1],
+                )
 
 
     def _init_widgets(self) -> None:
