@@ -145,7 +145,7 @@ class SlideBuilderApp:
         ttk.Entry(tag_col, textvariable=self.tag_var).pack(fill=tk.X)
 
         ttk.Label(box, text="Заголовок:").pack(anchor="w", pady=(0, 4))
-        self.title_input = tk.Text(box, height=3, font=("Arial", 11), relief="solid", bd=1, padx=8, pady=8)
+        self.title_input = tk.Text(box, height=3, font=("Arial", 11, "bold"), relief="solid", bd=1, padx=8, pady=8)
         self.title_input.insert("1.0", DEFAULT_PRESET["title"])
         self.title_input.pack(fill=tk.X, pady=(0, 12))
 
@@ -179,7 +179,7 @@ class SlideBuilderApp:
             return
 
         w, h = FORMATS[self.format_var.get()]
-        raw_lines = self.body_input.get("1.0", tk.END).strip().splitlines()
+        raw_lines = self.body_input.get("1.0", "end-1c").splitlines()
         spec = SlideSpec(
             width=w,
             height=h,
@@ -187,9 +187,10 @@ class SlideBuilderApp:
             slide_num=self.num_var.get().strip() or "01",
             tag=self.tag_var.get().strip(),
             title=title,
-            bullets=[line.strip() for line in raw_lines if line.strip()],
+            bullets=[line.strip() for line in raw_lines],
             footer=self.footer_var.get().strip(),
         )
+
 
         target = filedialog.asksaveasfilename(
             defaultextension=".png",
