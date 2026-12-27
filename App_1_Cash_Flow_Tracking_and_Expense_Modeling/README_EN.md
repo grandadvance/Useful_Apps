@@ -76,3 +76,14 @@ financial_data = FinancialData('data.md', scale=1000.0)
 ![Interactive Balance Forecaster UI](assets/preview.png)
 
 *Visualizing historical balance dynamics alongside baseline OLS projections (`Net Burn Rate`) and income-adjusted target expenditure simulations (`Gross Expenditure`).*
+
+## About the Author
+
+This project was developed within the **Brainsburg** educational ecosystem.
+
+* **Author:** An instructor specializing in mathematics, Python programming, machine learning, and neural networks (with 17 years of experience in software development and adult education).
+
+
+## License
+
+This project is distributed under the **MIT** open-source license. Further details can be found in the [LICENSE](LICENSE) file.

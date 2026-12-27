@@ -113,7 +113,16 @@ def gradient_step(w: float, grad: float, lr: float = 0.01) -> float:
 
 Contributions, issues, and feature requests are welcome! Feel free to open a PR to add new color themes, custom aspect ratios (`1:1`, `9:16` for Reels/Shorts), or CLI flags.
 
-## 📄 License
+---
 
-Distributed under the MIT License. See `LICENSE` for more information.
+## About the Author
+
+This project was developed within the **Brainsburg** educational ecosystem.
+
+* **Author:** An instructor specializing in mathematics, Python programming, machine learning, and neural networks (with 17 years of experience in software development and adult education).
+
+
+## License
+
+This project is distributed under the **MIT** open-source license. Further details can be found in the [LICENSE](LICENSE) file.
 
