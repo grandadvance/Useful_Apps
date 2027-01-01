@@ -60,7 +60,7 @@ SchemoLab/
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com
+   git clone git@github.com:grandadvance/Useful_Apps.git
    cd Useful_Apps/SchemoLab
    ```
 
