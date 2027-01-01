@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-
+from pathlib import Path
 
 @dataclass(frozen=True)
 class ThemePalette:
@@ -11,7 +11,6 @@ class ThemePalette:
     accent: str
     secondary: str
     is_dark: bool
-
 
 THEMES: dict[str, ThemePalette] = {
     "graphite_chrome": ThemePalette(
@@ -36,16 +35,13 @@ THEMES: dict[str, ThemePalette] = {
     ),
 }
 
-
 @dataclass
 class StorySlide:
-    index: int
-    total: int
     tag: str
     title: str
-    bullets: list[str]
+    lines: list[str]
     footer: str
-
+    image_path: Path | None = None
 
 @dataclass
 class StoryProject:
@@ -53,53 +49,23 @@ class StoryProject:
     height: int = 1920
     theme_key: str = "graphite_chrome"
     fps: int = 15
-    hold_sec: float = 3.0
+    hold_sec: float = 3.5
     step_sec: float = 0.45
-    slides: list[StorySlide] = field(default_factory=list)
+    slide: StorySlide = field(default_factory=lambda: StorySlide("", "", [], ""))
 
+class TextParser:
+    @staticmethod
+    def parse(raw_text: str, tag: str, footer: str, image_path: Path | None) -> StorySlide:
+        clean_lines = [line.strip() for line in raw_text.splitlines() if line.strip()]
+        if not clean_lines:
+            raise ValueError("Введите текст слайда (первая строка — заголовок).")
 
-class ScriptParser:
-    def __init__(self, default_tag: str, default_footer: str) -> None:
-        self.default_tag = default_tag.strip() or "НОВЫЙ РЕЛИЗ • PYTHON"
-        self.default_footer = default_footer.strip() or "https://github.com"
-
-    def parse(self, raw_text: str) -> list[StorySlide]:
-        blocks = [b.strip() for b in raw_text.split("---") if b.strip()]
-        if not blocks:
-            raise ValueError("Добавьте хотя бы один слайд.")
-
-        slides: list[StorySlide] = []
-        total = len(blocks)
-        for idx, block in enumerate(blocks, start=1):
-            lines = [line.strip() for line in block.splitlines() if line.strip()]
-            tag = self.default_tag
-            footer = self.default_footer
-            content_lines: list[str] = []
-
-            for line in lines:
-                if line.upper().startswith("TAG:"):
-                    tag = line[4:].strip()
-                elif line.upper().startswith("FOOTER:"):
-                    footer = line[7:].strip()
-                else:
-                    content_lines.append(line)
-
-            if not content_lines:
-                continue
-
-            title = content_lines[0].lstrip("#").strip()
-            bullets = [item.lstrip("-•* ").strip() for item in content_lines[1:]]
-            slides.append(
-                StorySlide(
-                    index=idx,
-                    total=total,
-                    tag=tag,
-                    title=title,
-                    bullets=bullets,
-                    footer=footer,
-                )
-            )
-
-        if not slides:
-            raise ValueError("Не удалось распознать заголовки слайдов.")
-        return slides
+        title = clean_lines[0].lstrip("#").strip()
+        body_lines = [item.lstrip("-•* ").strip() for item in clean_lines[1:]]
+        return StorySlide(
+            tag=tag.strip() or "НОВЫЙ РЕЛИЗ • PYTHON",
+            title=title,
+            lines=body_lines,
+            footer=footer.strip() or "https://github.com",
+            image_path=image_path,
+        )

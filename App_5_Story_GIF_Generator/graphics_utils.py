@@ -1,7 +1,5 @@
 from PIL import Image, ImageDraw, ImageFont
-from circuit_art import CircuitSchematicDrawer
 from models import ThemePalette
-
 
 class FontManager:
     @staticmethod
@@ -19,7 +17,6 @@ class FontManager:
                 continue
         return ImageFont.load_default()
 
-
 class CanvasPainter:
     def __init__(self, palette: ThemePalette, width: int, height: int) -> None:
         self.palette = palette
@@ -27,7 +24,6 @@ class CanvasPainter:
         self.h = height
         self.scale = min(width, height) / 1080.0
         self.pad = int(min(width, height) * 0.068)
-        self.circuit_drawer = CircuitSchematicDrawer(palette, self.scale)
 
     def wrap_text(self, draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont, max_w: int) -> str:
         lines: list[str] = []
@@ -93,7 +89,6 @@ class CanvasPainter:
 
     def draw_growth_bars(self, img: Image.Image, right_x: int, bottom_y: int, bar_w: int, max_h: int, gap: int, progress: float) -> int:
         ratios = [0.38, 0.68, 1.0]
-        min_y = bottom_y
         for i, ratio in enumerate(ratios):
             step_p = max(0.0, min(1.0, (progress * 1.4) - i * 0.2))
             if step_p <= 0:
@@ -103,8 +98,4 @@ class CanvasPainter:
             x0 = x1 - bar_w
             y0 = bottom_y - h_cur
             self.paste_orange_gradient(img, (x0, y0, x1, bottom_y))
-            min_y = min(min_y, y0)
         return bottom_y - max_h - int(18 * self.scale)
-
-    def draw_neural_bg(self, img: Image.Image, box: tuple[int, int, int, int], seed: int, progress: float = 1.0) -> None:
-        self.circuit_drawer.draw(img, box, seed, progress)
